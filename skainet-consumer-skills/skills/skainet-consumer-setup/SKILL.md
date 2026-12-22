@@ -47,13 +47,15 @@ Add SKaiNET to a Gradle project that does NOT live inside the SKaiNET repo. Cent
 | Load a GGUF model | `skainet-io-core` + `skainet-io-gguf` |
 | Load an ONNX model | `skainet-io-core` + `skainet-io-onnx` |
 | Load SafeTensors weights | `skainet-io-core` + `skainet-io-safetensors` |
-| Decode images for input pipelines | `skainet-io-image` |
+| Decode images for input pipelines | `skainet-io-image` (core ≤ 0.68.0), or `sk.ainet.vision:vision-image` — see the note below the table |
 | Pull raw data from `file://` / `https://` / `hf://` URIs (`rawDataset { }`, `dataPipeline<T>()`) | `skainet-data-source` |
 | Use built-in datasets (MNIST, etc.) | `skainet-data-simple` |
 | Build preprocessing pipelines (`pipeline().rescale().normalize()`) | `skainet-data-transform` |
 | Compile a DAG to StableHLO | `skainet-compile-core` + `skainet-compile-hlo` |
 | Generate C99 code for embedded targets | `skainet-compile-core` + `skainet-compile-c` |
 | Export weights as IREE Parameter Archives (`.irpa`) | `skainet-io-iree-params` |
+
+> **Image and audio code is moving out of core.** Up to SKaiNET 0.68.0 the image modules below are part of core. Later releases do not contain them: image input, image transforms and image metadata live in [SKaiNET-vision](https://github.com/SKaiNET-developers/SKaiNET-vision) (`sk.ainet.vision:vision-image`, `vision-transform`, `vision-media`, since 0.1.0, built on core 0.68.0), and `Audio` / `ChannelLayout` in SKaiNET-audio (`sk.ainet.audio:audio-media`, since 0.3.0). Packages change from `sk.ainet.io.image`, `sk.ainet.data.transform` (image steps only) and `sk.ainet.data.media` to `sk.ainet.vision.image`, `sk.ainet.vision.transform`, `sk.ainet.vision.media` and `sk.ainet.audio.media`; class and function names are unchanged. The general `Transform` / `pipeline()` DSL and the tensor steps stay in `skainet-data-transform`. For new code prefer the vision and audio artifacts.
 | Hand-tuned native CPU kernels on the JVM (FFM) | `skainet-backend-native-cpu` (JVM-only — `jvmMain`, never `commonMain`) |
 | Hand-tuned native CPU kernels on Android (JNI AAR) | `skainet-backend-jni-cpu` |
 | Run a higher-level pipeline framework | `skainet-pipeline` |

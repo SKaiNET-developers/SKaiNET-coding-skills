@@ -39,7 +39,7 @@ All under group `sk.ainet.core` (one exception is the BOM itself at `sk.ainet`).
 | `sk.ainet.core:skainet-io-gguf` | `GGUFModelReader` for GGUF files (LLM weights, tokenizer metadata, KV-cache tensors). |
 | `sk.ainet.core:skainet-io-safetensors` | `SafeTensorsParametersLoader` for HuggingFace SafeTensors (incl. sharded checkpoints). |
 | `sk.ainet.core:skainet-io-onnx` | `OnnxLoader` for ONNX files via pbandk. |
-| `sk.ainet.core:skainet-io-image` | Image decoders for input tensors (PNG/JPEG → tensors). |
+| `sk.ainet.core:skainet-io-image` | Image decoders for input tensors (PNG/JPEG → tensors). Last version 0.68.0; afterwards `sk.ainet.vision:vision-image` (SKaiNET-vision, not in the BOM). |
 | `sk.ainet.core:skainet-io-iree-params` | `IrpaWriter` — writes IREE Parameter Archive (`.irpa`) files for IREE deployment. |
 
 ### Data
@@ -78,7 +78,8 @@ All under group `sk.ainet.core` (one exception is the BOM itself at `sk.ainet`).
 ## Not BOM-managed
 
 - The in-repo test infrastructure (`skainet-test-groundtruth`, `skainet-test-java`) does not apply the publish plugin — it is not published and not in the BOM.
-- `skainet-data-media` exists in the repo but is not published either (no publish plugin as of 0.57.0).
+- `skainet-data-media` (`Image`, `BoundingBox`, `Letterbox`, `Audio`, `ChannelLayout`) is published from 0.62.1 to 0.68.0 and removed from core afterwards: the image classes are in `sk.ainet.vision:vision-media` (SKaiNET-vision 0.1.0+), `Audio` and `ChannelLayout` in `sk.ainet.audio:audio-media` (SKaiNET-audio 0.3.0+).
+- SKaiNET-vision (`sk.ainet.vision:*`) and SKaiNET-audio (`sk.ainet.audio:*`) are separate libraries on top of core with their own versions; the SKaiNET BOM does not manage them.
 
 ## Snapshot repo
 

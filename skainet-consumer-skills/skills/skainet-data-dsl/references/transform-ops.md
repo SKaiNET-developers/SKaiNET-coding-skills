@@ -89,7 +89,7 @@ That is the complete extension list as of 0.57.0.
 
 ## Normalization presets
 
-`TensorTransformDsl.kt:150-178` ships three preset objects, each with `mean` and `std` FloatArrays (RGB order):
+`TensorTransformDsl.kt:150-178` ships three preset objects, each with `mean` and `std` FloatArrays (RGB order). After core 0.68.0 they are no longer in core: import them from `sk.ainet.vision.transform` (artifact `sk.ainet.vision:vision-transform`, SKaiNET-vision 0.1.0+), or pass your own `mean` / `std` arrays.
 
 ```kotlin
 pipeline.normalize(ctx, ImageNet.mean, ImageNet.std)      // 0.485/0.456/0.406, 0.229/0.224/0.225

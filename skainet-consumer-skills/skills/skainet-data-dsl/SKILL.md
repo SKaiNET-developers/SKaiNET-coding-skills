@@ -93,7 +93,7 @@ val batch = preprocess(rawImageTensor)
 // from: SKaiNET/skainet-data/skainet-data-transform/src/commonMain/kotlin/sk/ainet/data/transform/TensorTransformDsl.kt:34-134
 ```
 
-Available transform extensions: `rescale`, `normalize`, `scaleAndShift`, `clamp`, `reshape`, `flatten`, `unsqueeze`, `squeeze`. Built-in normalization presets: `ImageNet`, `CIFAR10Norm`, `MNISTNorm` (each exposes `mean` / `std` FloatArrays). A `transforms(ctx) { ... }` scope drops the repeated `ctx` argument — inside it every extension is called without the context (`TensorTransformDsl.kt:197-287`).
+Available transform extensions: `rescale`, `normalize`, `scaleAndShift`, `clamp`, `reshape`, `flatten`, `unsqueeze`, `squeeze`. Built-in normalization presets: `ImageNet`, `CIFAR10Norm`, `MNISTNorm` (each exposes `mean` / `std` FloatArrays); after core 0.68.0 these three live in SKaiNET-vision (`sk.ainet.vision.transform`, artifact `sk.ainet.vision:vision-transform`), together with the image steps `resize`, `crop`, `centerCrop`, `rotate`, `pad`, `toTensor`, which chain onto the same pipeline. A `transforms(ctx) { ... }` scope drops the repeated `ctx` argument — inside it every extension is called without the context (`TensorTransformDsl.kt:197-287`).
 
 ### Dtype tags
 
