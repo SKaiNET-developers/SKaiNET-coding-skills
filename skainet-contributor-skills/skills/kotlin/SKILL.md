@@ -57,7 +57,7 @@ public sealed class InitializationType<out V> {
     public data class RandomCustom<V>(val generator: (random: Random) -> V, val random: Random) :
         InitializationType<V>()
 }
-// from: SKaiNET/skainet-lang/skainet-lang-core/src/commonMain/kotlin/sk/ainet/lang/tensor/dsl/TensorDSL.kt:272-281
+// from: SKaiNET/skainet-lang/skainet-lang-core/src/commonMain/kotlin/sk/ainet/lang/tensor/dsl/TensorDSL.kt:268-277
 ```
 
 **Data-shape DSL with explicit visibility on every entry point:**
