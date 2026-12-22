@@ -88,7 +88,7 @@ val outputTensor = modelInstance.model.calculate(
 // from: SKaiNET/skainet-apps/skainet-grayscale-cli/src/main/kotlin/sk/ainet/apps/grayscale/TensorConversionPipeline.kt
 ```
 
-The grayscale CLI is the canonical end-to-end example: image → tensor → forward → tensor → image.
+The grayscale CLI is the canonical end-to-end example: image → tensor → forward → tensor → image. After core 0.68.0 it lives in SKaiNET-vision as `samples/grayscale-cli`.
 
 **Phase toggle (consumer rarely needs this; included for completeness):**
 

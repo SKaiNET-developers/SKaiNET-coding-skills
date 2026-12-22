@@ -53,7 +53,7 @@ Both are required for any usable Java consumer:
   <groupId>sk.ainet.core</groupId>
   <artifactId>skainet-io-gguf</artifactId>
 </dependency>
-<!-- ...skainet-io-onnx, skainet-io-safetensors, skainet-io-image -->
+<!-- ...skainet-io-onnx, skainet-io-safetensors, skainet-io-image (core ≤ 0.68.0; later sk.ainet.vision:vision-image-jvm) -->
 
 <!-- HLO compilation (StableHloConverterFactory) -->
 <dependency>

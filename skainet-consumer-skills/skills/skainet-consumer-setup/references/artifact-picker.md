@@ -40,6 +40,14 @@ Likely also wants TurboQuant for KV-cache compression — that's already in `ska
 + skainet-io-image  # if decoding from a file
 ```
 
+After core 0.68.0 the image part comes from SKaiNET-vision instead (not BOM-managed, its own version):
+
+```
++ skainet-data-transform                 # pipeline() and the tensor steps, stays in core
++ sk.ainet.vision:vision-transform       # resize / crop / toTensor, imageNetPreprocessing() …
++ sk.ainet.vision:vision-image           # PlatformBitmapImage, image ↔ tensor
+```
+
 ### "Run YOLO out of the box"
 
 ```
