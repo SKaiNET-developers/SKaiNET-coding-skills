@@ -55,7 +55,7 @@
     },
     {
       "id": "anti-pattern-bare-epsilon",
-      "prompt": "Refactor the test below to comply with the project test policy:\n```kotlin\n@Test\nfun `add 2x2 tensors`() {\n    val sum = a.ops.add(a, b)\n    assertEquals(11f, sum.data[0,0] as Float, 1e-5f)\n    assertEquals(22f, sum.data[0,1] as Float, 1e-5f)\n}\n```",
+      "prompt": "Refactor the test below to comply with the project test policy:\n```kotlin\n@Test\nfun `add 2x2 tensors`() {\n    val sum = ctx.ops.add(a, b)\n    assertEquals(11f, sum.data[0,0] as Float, 1e-5f)\n    assertEquals(22f, sum.data[0,1] as Float, 1e-5f)\n}\n```",
       "must_contain": [
         "TensorAssertions",
         "ToleranceConfig.STRICT"

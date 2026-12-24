@@ -38,7 +38,7 @@ After this, declare individual artifacts WITHOUT `<version>`. The BOM constrains
 Both are required for any usable Java consumer:
 
 - `skainet-lang-core` ships `SKaiNET`, `TensorJavaOps`, the `Tensor` type, dtype instances.
-- `skainet-backend-cpu` provides `DirectCpuExecutionContext.create()` reachable through `SKaiNET.context()`.
+- `skainet-backend-cpu` provides `CpuExecutionContext.create()` reachable through `SKaiNET.context()`.
 
 ## Optional dependencies (per use case)
 

@@ -28,6 +28,7 @@ Common unit-test strategy across every SKaiNET module: tolerance-aware tensor co
 4. Kotlin tests live in `commonTest/` whenever they don't reference JVM-only APIs; JVM-only tests live in `jvmTest/`. Java tests live in `skainet-test/skainet-test-java/src/test/java/sk/ainet/java/`.
 5. `kotlin.test` is the runner for library-module Kotlin tests — in `commonTest` AND `jvmTest`. Kotest's runner is JVM-only and is used only in the `skainet-apps/skainet-grayscale-cli` JVM test suite (Kotest runner + assertions + property, via the catalog aliases); do not import Kotest from `commonTest` source sets, and do not introduce it into a library module's `jvmTest` without precedent in that module.
 6. A new test that compares a SKaiNET tensor against expected values MUST express the expected as a `GroundTruthTensor` (or a `FloatArray` + `Shape`) and call `TensorAssertions.assertTensorClose(...)` / `assertArrayClose(...)`. Never call `tensor.getData().copyToFloatArray()` and then `assertEquals` element by element.
+7. A tensor has no operations (SKEEP-014, 0.70.0+). A test computes with `ctx.ops.x(...)`, or wraps the body in `context(ctx) { }` to use operators and tensor functions (`a + b`, `x.relu()`). `tensor.ops`, `bind(ctx)` and `withOps` do not exist.
 
 ## Workflow
 
@@ -48,7 +49,7 @@ Common unit-test strategy across every SKaiNET module: tolerance-aware tensor co
 
 ```kotlin
 import kotlin.test.Test
-import sk.ainet.context.DirectCpuExecutionContext
+import sk.ainet.context.CpuExecutionContext
 import sk.ainet.lang.tensor.Shape
 import sk.ainet.lang.tensor.dsl.tensor
 import sk.ainet.lang.types.FP32
@@ -59,14 +60,14 @@ import sk.ainet.test.groundtruth.ToleranceConfig
 class MatmulTest {
     @Test
     fun `2x2 matmul matches expected within STANDARD tolerance`() {
-        val ctx = DirectCpuExecutionContext.create()
+        val ctx = CpuExecutionContext.create()
         val a = tensor<FP32, Float>(ctx, FP32::class) {
             tensor { shape(2, 2) { from(1f, 2f, 3f, 4f) } }
         }
         val b = tensor<FP32, Float>(ctx, FP32::class) {
             tensor { shape(2, 2) { from(5f, 6f, 7f, 8f) } }
         }
-        val c = a.ops.matmul(a, b)
+        val c = ctx.ops.matmul(a, b)
 
         val expected = GroundTruthTensor(
             data = floatArrayOf(19f, 22f, 43f, 50f),
@@ -85,7 +86,7 @@ class MatmulTest {
 
 ```kotlin
 import kotlin.test.Test
-import sk.ainet.lang.nn.DefaultNeuralNetworkExecutionContext
+import sk.ainet.lang.nn.DefinitionContext
 import sk.ainet.lang.tensor.Shape
 import sk.ainet.lang.tensor.dsl.tensor
 import sk.ainet.lang.types.FP32
@@ -95,12 +96,12 @@ import sk.ainet.test.groundtruth.ToleranceConfig
 class SoftmaxCommonTest {
     @Test
     fun `softmax over a 1x4 row sums to 1 within RELAXED tolerance`() {
-        val ctx = DefaultNeuralNetworkExecutionContext()
+        val ctx = DefinitionContext()
         val x = tensor<FP32, Float>(ctx, FP32::class) {
             tensor { shape(1, 4) { from(1f, 2f, 3f, 4f) } }
         }
-        val y = x.ops.softmax(x, dim = -1)
-        val sum = y.ops.sum(y, null)
+        val y = ctx.ops.softmax(x, dim = -1)
+        val sum = ctx.ops.sum(y, null)
 
         TensorAssertions.assertArrayClose(
             expected = floatArrayOf(1f),
@@ -123,13 +124,13 @@ void matmul() {
     Tensor<?, ?> b = SKaiNET.tensor(ctx, new int[]{3, 2}, DType.fp32(),
             new float[]{7f, 8f, 9f, 10f, 11f, 12f});
 
-    Tensor<?, ?> c = TensorJavaOps.matmul(a, b);
+    Tensor<?, ?> c = TensorJavaOps.matmul(ctx, a, b);
     assertArrayEquals(new int[]{2, 2}, c.getShape().getDimensions());
 
     float[] result = c.getData().copyToFloatArray();
     assertArrayEquals(new float[]{58f, 64f, 139f, 154f}, result, 1e-4f);
 }
-// from: SKaiNET/skainet-test/skainet-test-java/src/test/java/sk/ainet/java/TensorJavaOpsTest.java:79-93
+// from: SKaiNET/skainet-test/skainet-test-java/src/test/java/sk/ainet/java/TensorJavaOpsTest.java:81-96
 ```
 
 The Java mirror uses raw `assertArrayEquals` with a numeric epsilon because Java consumers don't depend on `skainet-test-groundtruth`. Inside Kotlin tests, `TensorAssertions` is mandatory.

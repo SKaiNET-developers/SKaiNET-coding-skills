@@ -19,11 +19,13 @@ Tensor<?, ?> f = SKaiNET.full(ctx, new int[]{2, 2}, DType.fp32(), 0.5f);
 Tensor<?, ?> r = SKaiNET.randn(ctx, new int[]{2, 2});
 ```
 
-All members are `@JvmStatic`; `zeros` / `ones` / `randn` are also `@JvmOverloads` (dtype defaults to FP32). For a training-phase context, call `DirectCpuExecutionContext.create(Phase.TRAIN)` directly — it is `@JvmStatic @JvmOverloads` too (defaults to `Phase.EVAL`).
+All members are `@JvmStatic`; `zeros` / `ones` / `randn` are also `@JvmOverloads` (dtype defaults to FP32). `SKaiNET.context(seed)` gives the same random numbers on every run. For a context that records gradients, call `RecordingExecutionContext.forTraining(ctx)` or `forTraining(ctx, seed)` (`sk.ainet.lang.graph`, artifact `skainet-compile-dag-jvm`); beside it are `forExport(ctx)`, `recording(ctx)` and `symbolic()`. The class `sk.ainet.java.Training` was removed in 0.70.0.
 
 ## `TensorJavaOps` (operations facade)
 
 `@file:JvmName("TensorJavaOps")` in `SKaiNET/skainet-lang/skainet-lang-core/src/jvmMain/kotlin/sk/ainet/java/TensorJavaOps.kt`.
+
+Every function takes the `ExecutionContext` as its first argument (0.70.0+): `TensorJavaOps.add(ctx, a, b)`, `TensorJavaOps.softmax(ctx, a, -1)`. The lists below leave it out.
 
 Arithmetic: `add`, `subtract`, `multiply`, `divide`, `addScalar`, `subScalar`, `mulScalar`, `divScalar`.
 
@@ -96,7 +98,7 @@ Used when you're building a `TensorSpec` for HLO export and need to tag the enco
 
 - The DSL builders (`tensor { }`, `sequential { }`, `dag { }`) — receiver-typed lambdas don't translate. Simple feed-forward stacks can be built with `SequentialModelBuilder`; for everything else build models in a Kotlin module and expose the resulting `Module<FP32, Float>` / `GraphProgram` to Java.
 - Suspend functions in `skainet-io-*`. Wrap with a Kotlin shim that returns `CompletableFuture<T>`.
-- Internal `*.ops` field on `Tensor<*, *>` — its generics collapse to `?` in Java; use `TensorJavaOps`.
+- Operations on the tensor itself: a tensor has no `ops` (removed in 0.70.0). Use `TensorJavaOps.<op>(ctx, ...)`.
 - `KClass<DType>` parameters anywhere — use `DType` instances instead.
 
 ## Test-driven verification

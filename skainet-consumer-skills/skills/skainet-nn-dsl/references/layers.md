@@ -17,7 +17,7 @@ public inline fun <reified T : DType, V> sequential(
 // from: NetworkBuilder.kt:73-79
 ```
 
-The two-arg overload wires the execution context (and via it the tensor factory + ops) at construction time. The single-arg overload uses `DefaultNeuralNetworkExecutionContext()`.
+The two-arg overload wires the execution context (and via it the tensor factory + ops) at construction time. The single-arg overload uses `DefinitionContext()`.
 
 ## Inputs
 

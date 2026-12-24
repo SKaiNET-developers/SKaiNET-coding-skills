@@ -116,7 +116,7 @@ The functions above produce instances of `Normalize`, `Rescale`, `ScaleAndShift`
 
 ## When to NOT use a pipeline
 
-- Single transform → just call the underlying op directly (`tensor.ops.divScalar(tensor, 255f)`).
+- Single transform → just call the underlying op directly (`ctx.ops.divScalar(tensor, 255f)`; a tensor has no `ops` since 0.70.0).
 - Variable-shape data per call (e.g. ragged batches) → the pipeline expects a single static input shape; use a custom function.
 
 ## Adding a new transform

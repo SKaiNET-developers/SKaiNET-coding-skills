@@ -6,15 +6,17 @@
       "id": "minimal-forward-pass",
       "prompt": "Run inference on a 1x784 FP32 input through a model that returns logits over 10 classes. Show the full setup.",
       "must_contain": [
-        "DirectCpuExecutionContext.create()",
+        "CpuExecutionContext.create()",
         "model.forward(",
         "tensor<FP32, Float>"
       ],
       "must_not_contain": [
         "Phase.TRAIN",
-        "DirectCpuExecutionContext.create(phase = Phase.TRAIN)"
+        "CpuExecutionContext.create(phase = Phase.TRAIN)",
+        "DirectCpuExecutionContext",
+        ".forTraining()"
       ],
-      "must_not_contain_reason": "Inference uses Phase.EVAL (the default); TRAIN activates dropout and ruins predictions."
+      "must_not_contain_reason": "Inference uses a plain CpuExecutionContext (always Phase.EVAL); a training context activates dropout and records every op. DirectCpuExecutionContext and the phase parameter are gone since 0.70.0."
     },
     {
       "id": "no-context-per-call",
@@ -22,7 +24,7 @@
       "must_contain": [
         "ExecutionContext",
         "outside",
-        "DirectCpuExecutionContext.create()"
+        "CpuExecutionContext.create()"
       ],
       "must_not_contain_reason": "The answer is: hoist the ExecutionContext out of the loop — creating one per call is the latency hit."
     },

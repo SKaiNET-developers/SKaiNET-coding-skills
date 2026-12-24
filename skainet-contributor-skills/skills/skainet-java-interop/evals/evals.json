@@ -48,7 +48,7 @@
     },
     {
       "id": "java-test-mirrors-new-method",
-      "prompt": "I just added TensorJavaOps.tril(a, k). Where else does the change need to land for Java consumers to be confident it works?",
+      "prompt": "I just added TensorJavaOps.tril(ctx, a, k). Where else does the change need to land for Java consumers to be confident it works?",
       "must_contain": [
         "skainet-test-java",
         "TensorJavaOpsTest.java",

@@ -50,7 +50,7 @@ Android-specific concerns for SKaiNET consumers: how to load model files from `a
 
 ```kotlin
 class SkainetApp : Application() {
-    private val ctx = DirectCpuExecutionContext.create()
+    private val ctx = CpuExecutionContext.create()
     private val modelMutex = Mutex()
     private var module: Module<FP32, Float>? = null
 
@@ -188,7 +188,7 @@ dependencies {
 override fun onResume() {
     super.onResume()
     val module = sequential<FP32, Float> { /* ... */ }   // expensive each time
-    val ctx = DirectCpuExecutionContext.create()
+    val ctx = CpuExecutionContext.create()
 }
 ```
 ```kotlin

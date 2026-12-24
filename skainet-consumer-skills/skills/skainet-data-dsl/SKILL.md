@@ -50,7 +50,7 @@ val t = data<FP32, Float>(ctx) {
 // from: SKaiNET/skainet-lang/skainet-lang-core/src/commonTest/kotlin/sk/ainet/readme/ReadmeSnippetsTest.kt:20-29
 ```
 
-Use form (b) when you're already inside a phase-aware execution context (training vs eval) and want phase-tagged tensors. Use form (a) for plain inference / tests / examples. `data(...)` defaults its context to `DefaultDataExecutionContext()` when you omit the argument, and has an untyped overload plus `createDataMap(ctx) { tensor(name) { ... } }` that returns every *named* tensor built in the block as a `Map<String, Tensor<*, *>>` (`ContextDsl.kt:19-53`). Inside a `data { }` block you also get `scalar(v)`, `vector(length) { ... }` and `matrix(rows, cols) { ... }` conveniences (`DataContextDsl.kt`).
+Both forms create the same kind of tensor: a tensor is data only and is not tied to the context that created it (0.70.0+). Use form (b) when you build several tensors in one block; use form (a) for a single tensor. `data(...)` defaults its context to `DataOnlyExecutionContext()` when you omit the argument, and has an untyped overload plus `createDataMap(ctx) { tensor(name) { ... } }` that returns every *named* tensor built in the block as a `Map<String, Tensor<*, *>>` (`ContextDsl.kt:19-53`). Inside a `data { }` block you also get `scalar(v)`, `vector(length) { ... }` and `matrix(rows, cols) { ... }` conveniences (`DataContextDsl.kt`).
 
 ### Initialisation strategies inside `shape(...) { ... }`
 
@@ -119,11 +119,12 @@ The low-level memory/storage API under `sk.ainet.lang.memory` (`Storage`, `Scope
 2. Pick the dtype + value-type pair from the table.
 3. Pick the initialisation: deterministic literals (`from`, `fromArray`, `full`) for tests; `randn` / `uniform` for parameter init; `init` / `randomInit` for custom generators.
 4. For preprocessing chains, compose transforms in `pipeline<...>()` — every step takes the `ExecutionContext` so the tensors land in the right backend.
-5. Reach for `sliceView { segment { ... } }` only when the operation isn't already covered by a tensor-op like `narrow`, `unsqueeze`, `squeeze`, `flatten` (those are simpler and cheaper).
+5. Tensor functions (`narrow`, `unsqueeze`, `squeeze`, `flatten`, `+`, …) need the context in scope (0.70.0+). A tensor is data only; it carries no operations. `a + b`, `x.relu()`, `x.unsqueeze(0)` and the other tensor functions take the `ExecutionContext` from the scope through a Kotlin context parameter. In your own code write `context(ctx) { a + b }` or call `ctx.ops.add(a, b)`. Inside `model.forward`, `activation { }`, `ctx.record { }`, `train(ctx) { }`, `eval(ctx) { }` and `ctx.withSchedule(s) { }` the context is already in scope. `x.ops`, `x.bind(ctx)` and `x.withOps(ops)` no longer exist.
+6. Reach for `sliceView { segment { ... } }` only when the operation isn't already covered by a tensor-op like `narrow`, `unsqueeze`, `squeeze`, `flatten` (those are simpler and cheaper).
 
 ## Related skills
 
-- The `ExecutionContext` itself comes from `DirectCpuExecutionContext.create()` (CPU) or `DefaultNeuralNetworkExecutionContext()` for the phase-aware form — see [`../skainet-inference/SKILL.md`](../skainet-inference/SKILL.md).
+- The `ExecutionContext` itself comes from `CpuExecutionContext.create()` (calculates on the CPU) or `DefinitionContext()` (shapes only, calculates nothing) — see [`../skainet-inference/SKILL.md`](../skainet-inference/SKILL.md).
 - Feeding the tensor into a network — see [`../skainet-nn-dsl/SKILL.md`](../skainet-nn-dsl/SKILL.md).
 - Adding the SKaiNET dependency that exposes `tensor { }` to your Gradle project — see [`../skainet-consumer-setup/SKILL.md`](../skainet-consumer-setup/SKILL.md).
 - Calling these from Java — see [`../skainet-java-consumer/SKILL.md`](../skainet-java-consumer/SKILL.md).
@@ -152,9 +153,9 @@ val rows = bigTensor.sliceView { segment { range(0, 10) }; segment { all() } }
 
 ```kotlin
 // WRONG — chained scalar ops to do preprocessing
-val x1 = raw.ops.divScalar(raw, 255f)
-val x2 = x1.ops.subScalar(x1, mean)
-val x3 = x2.ops.divScalar(x2, std)
+val x1 = ctx.ops.divScalar(raw, 255f)
+val x2 = ctx.ops.subScalar(x1, mean)
+val x3 = ctx.ops.divScalar(x2, std)
 ```
 ```kotlin
 // RIGHT — a transform pipeline

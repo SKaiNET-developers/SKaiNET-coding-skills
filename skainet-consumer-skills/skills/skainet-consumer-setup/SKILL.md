@@ -26,7 +26,7 @@ Add SKaiNET to a Gradle project that does NOT live inside the SKaiNET repo. Cent
 
 1. **Use the BOM.** Add `implementation(platform("sk.ainet:skainet-bom:<VERSION>"))` (or the catalog-accessor equivalent) and depend on `sk.ainet.core:skainet-*` artifacts WITHOUT specifying versions. Hard-pinning per-artifact versions silently lets transitives drift.
 2. **The BOM coordinate is `sk.ainet:skainet-bom`. The library coordinates are `sk.ainet.core:skainet-<module>`.** They look like a typo; they're not. The BOM module overrides its group from the project default; libraries publish under `sk.ainet.core`.
-3. **At minimum, every consumer needs `skainet-lang-core` + one backend.** `sk.ainet.core:skainet-lang-core` provides the DSL and types; `sk.ainet.core:skainet-backend-cpu` provides the default CPU runtime. Without the backend, `DirectCpuExecutionContext.create()` won't resolve. The `dag { }` graph DSL lives in its own artifact, `sk.ainet.core:skainet-lang-dag` — `sequential { }` stays in `skainet-lang-core`.
+3. **At minimum, every consumer needs `skainet-lang-core` + one backend.** `sk.ainet.core:skainet-lang-core` provides the DSL and types; `sk.ainet.core:skainet-backend-cpu` provides the default CPU runtime. Without the backend, `CpuExecutionContext.create()` won't resolve. The `dag { }` graph DSL lives in its own artifact, `sk.ainet.core:skainet-lang-dag` — `sequential { }` stays in `skainet-lang-core`.
 4. **Version catalog over inline coordinates.** A consumer project that already uses `gradle/libs.versions.toml` MUST register SKaiNET there too. Mixing styles inside one project is forbidden.
 5. **JVM target ≥ 21 on the JVM.** SKaiNET's published JVM `.jar`s are compiled to Java 21 bytecode (the root build sets `jvmTarget = JVM_21` / `--release 21` for all JVM targets). A JVM consumer below 21 fails at link time. The Android compilations of the KMP modules target JVM 11, so Android consumers only need `compileOptions` at 11+.
 
@@ -180,7 +180,7 @@ implementation("sk.ainet.core:skainet-lang-core")
 dependencies {
     implementation(platform(libs.skainet.bom))
     implementation(libs.skainet.lang.core)
-    // DirectCpuExecutionContext.create() will not resolve
+    // CpuExecutionContext.create() will not resolve
 }
 ```
 ```kotlin
