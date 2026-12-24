@@ -13,18 +13,18 @@ public fun <T : DType, V> tensor(
 // from: TensorDSL.kt:18-25
 ```
 
-`data<T, V>(ctx) { tensor { shape(...) { ... } } }` is the phase-aware variant defined in `sk.ainet.context` (separate import: `sk.ainet.context.data`). Its `executionContext` parameter defaults to `DefaultDataExecutionContext()`. Related entry points in the same file (`ContextDsl.kt:19-53`):
+`data<T, V>(ctx) { tensor { shape(...) { ... } } }` is the block variant defined in `sk.ainet.context` (separate import: `sk.ainet.context.data`). Its `executionContext` parameter defaults to `DataOnlyExecutionContext()`. Related entry points in the same file (`ContextDsl.kt:19-53`):
 
 ```kotlin
-public fun data(executionContext: ExecutionContext = DefaultDataExecutionContext(),
+public fun data(executionContext: ExecutionContext = DataOnlyExecutionContext(),
                 content: DataContextDsl.(executionContext: ExecutionContext) -> Unit)  // untyped block form
 
 public inline fun <reified T : DType, V> data(
-    executionContext: ExecutionContext = DefaultDataExecutionContext(),
+    executionContext: ExecutionContext = DataOnlyExecutionContext(),
     noinline content: TypedDataContextDsl<T, V>.(executionContext: ExecutionContext) -> Tensor<T, V>
 ): Tensor<T, V>
 
-public fun createDataMap(executionContext: ExecutionContext = DefaultDataExecutionContext(),
+public fun createDataMap(executionContext: ExecutionContext = DataOnlyExecutionContext(),
                          content: DataContextDsl.(executionContext: ExecutionContext) -> Unit
 ): Map<String, Tensor<*, *>>  // every tensor in the block must use the named tensor(name) { } overload
 ```

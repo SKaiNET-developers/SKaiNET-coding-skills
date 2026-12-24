@@ -57,11 +57,11 @@ Loading pre-trained models in the four formats SKaiNET supports: GGUF (LLM weigh
 ```kotlin
 import sk.ainet.io.gguf.StreamingGgufParametersLoader
 import sk.ainet.io.openRandomAccessSource
-import sk.ainet.context.DirectCpuExecutionContext
+import sk.ainet.context.CpuExecutionContext
 import sk.ainet.lang.types.FP32
 import kotlinx.coroutines.runBlocking
 
-val ctx = DirectCpuExecutionContext.create()
+val ctx = CpuExecutionContext.create()
 val loader = StreamingGgufParametersLoader(
     sourceProvider = { openRandomAccessSource("model-q4.gguf")!! },
     onProgress = { current, total, name -> println("[$current/$total] $name") }
@@ -85,7 +85,7 @@ import sk.ainet.io.openRandomAccessSource
 import sk.ainet.lang.types.FP32
 import kotlinx.coroutines.runBlocking
 
-val ctx = DirectCpuExecutionContext.create()
+val ctx = CpuExecutionContext.create()
 val loader = SafeTensorsParametersLoader(
     sourceProvider = { openRandomAccessSource("model.safetensors")!! },
     onProgress = { current, total, name ->

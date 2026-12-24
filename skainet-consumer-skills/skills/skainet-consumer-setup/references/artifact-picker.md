@@ -68,7 +68,11 @@ After core 0.68.0 the image part comes from SKaiNET-vision instead (not BOM-mana
 + skainet-data-transform    # preprocessing
 ```
 
-The training context comes from the same `DirectCpuExecutionContext` with `phase = Phase.TRAIN` (`DirectCpuExecutionContext.create(Phase.TRAIN)`).
+```
++ skainet-compile-dag       # cpu.forTraining(): gradient tape and training phase
+```
+
+The training context is created from the CPU context: `val training = CpuExecutionContext.create().forTraining()` (extension `sk.ainet.lang.graph.forTraining`). `CpuExecutionContext` itself has no `phase` parameter since 0.70.0.
 
 ### "Load training data from files, URLs, or the Hugging Face Hub"
 
@@ -118,7 +122,7 @@ See [`../skainet-java-consumer/SKILL.md`](../skainet-java-consumer/SKILL.md). Th
 
 | Symptom | Likely cause |
 |---|---|
-| `Unresolved reference: DirectCpuExecutionContext` | Missing `skainet-backend-cpu`. |
+| `Unresolved reference: CpuExecutionContext` | Missing `skainet-backend-cpu`. |
 | `Unresolved reference: GGUFModelReader` | Missing `skainet-io-gguf`. |
 | `Unresolved reference: dag` | Missing `skainet-lang-dag` (the `dag { }` DSL is not in `skainet-lang-core`). |
 | `Could not find sk.ainet:skainet-bom:<X>-SNAPSHOT` | Snapshot version without the snapshot repo configured. |

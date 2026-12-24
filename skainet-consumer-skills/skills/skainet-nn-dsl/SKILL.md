@@ -87,7 +87,8 @@ LLM/transformer layer builders (`embedding`, `rmsNorm`, `multiHeadAttention`, `s
 activation(id = "post_dense_1") { it.relu() }
 
 // As an activation function inline (not a separate layer in the topology)
-val out = ctx.relu(dense_out)  // operator on a Tensor
+val out = ctx.ops.relu(dense_out)              // directly on the operations of the context
+val out2 = context(ctx) { dense_out.relu() }   // or as a tensor function, with the context in scope
 ```
 
 ### DAG — arbitrary wiring

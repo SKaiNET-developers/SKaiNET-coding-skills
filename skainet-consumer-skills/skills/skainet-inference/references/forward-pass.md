@@ -72,7 +72,7 @@ Whether one `forward` call multi-threads internally is the context's `Schedule` 
 
 ## Concurrency safety
 
-Sharing one `DirectCpuExecutionContext` across coroutines doing `forward` calls is the normal pattern; since 0.54.0 the kernel registries (`KernelDispatch`, `KernelRegistry`) are safe for concurrent reads.
+Sharing one `CpuExecutionContext` across coroutines doing `forward` calls is the normal pattern; since 0.54.0 the kernel registries (`KernelDispatch`, `KernelRegistry`) are safe for concurrent reads.
 
 A `Module` is also safe to share for inference — its parameters are not mutated in `EVAL`. In `TRAIN`, only one coroutine should run forward+backward at a time per `Module`.
 
@@ -81,8 +81,7 @@ A `Module` is also safe to share for inference — its parameters are not mutate
 Don't reach for reflection; use `ForwardHooks` (`sk.ainet.lang.nn.hooks`):
 
 ```kotlin
-val ctx = DirectCpuExecutionContext(
-    phase = Phase.EVAL,
+val ctx = CpuExecutionContext(
     _hooks = object : ForwardHooks {
         override fun onForwardBegin(module: ModuleNode, input: Any) {}
         override fun onForwardEnd(module: ModuleNode, input: Any, output: Any) {

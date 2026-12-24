@@ -30,9 +30,9 @@ public fun add(a: Tensor<*, *>, b: Tensor<*, *>): Tensor<*, *> {
     val ta = a as Tensor<DType, Any?>
     @Suppress("UNCHECKED_CAST")
     val tb = b as Tensor<DType, Any?>
-    return ta.ops.add(ta, tb)
+    return ctx.ops.add(ta, tb)
 }
-// from: SKaiNET/skainet-lang/skainet-lang-core/src/jvmMain/kotlin/sk/ainet/java/TensorJavaOps.kt:28-35
+// from: SKaiNET/skainet-lang/skainet-lang-core/src/jvmMain/kotlin/sk/ainet/java/TensorJavaOps.kt:33-41
 ```
 
 This is the only place `@Suppress("UNCHECKED_CAST")` is acceptable in this project — at the Java/Kotlin boundary.

@@ -29,7 +29,7 @@ Calling SKaiNET from a pure-Java app: which Maven artifacts to depend on, the en
 1. **Maven coordinate set for a JVM-only Java consumer:**
    - `sk.ainet:skainet-bom:<VERSION>` (BOM)
    - `sk.ainet.core:skainet-lang-core` (DSL types + `SKaiNET` + `TensorJavaOps`)
-   - `sk.ainet.core:skainet-backend-cpu` (`DirectCpuExecutionContext.create()`)
+   - `sk.ainet.core:skainet-backend-cpu` (`CpuExecutionContext.create()`)
    - Optional loaders: `skainet-io-core` + `skainet-io-{gguf|onnx|safetensors}` (`TokenizerFactory` lives in `skainet-io-core`)
    - Optional HLO: `skainet-compile-core` + `skainet-compile-hlo`
    The `skainet-test-java` consumer module's `build.gradle.kts` is the canonical reference for the dependency set: `SKaiNET/skainet-test/skainet-test-java/build.gradle.kts:9-21`.
@@ -44,7 +44,7 @@ Calling SKaiNET from a pure-Java app: which Maven artifacts to depend on, the en
 1. Add the Maven dependencies (Maven `<dependency>` blocks or Gradle if Java + Gradle is the setup).
 2. Bootstrap an `ExecutionContext`: `ExecutionContext ctx = SKaiNET.context();`.
 3. Build input tensors via `SKaiNET.tensor(...)` / `SKaiNET.zeros(...)` / `SKaiNET.full(...)`.
-4. Call ops via `TensorJavaOps.<op>(...)` — never reach into the Kotlin `*.ops` field directly.
+4. Call ops via `TensorJavaOps.<op>(ctx, ...)`: the execution context is the first argument of every function (0.70.0+). A tensor has no `ops`.
 5. For HLO export / tokenisation, use `StableHloConverterFactory` and `TokenizerFactory`.
 
 ## Canonical examples
@@ -119,14 +119,14 @@ public class TensorAddDemo {
         Tensor<?, ?> b = SKaiNET.tensor(ctx, new int[]{2, 2}, DType.fp32(),
                 new float[]{10f, 20f, 30f, 40f});
 
-        Tensor<?, ?> c = TensorJavaOps.add(a, b);
+        Tensor<?, ?> c = TensorJavaOps.add(ctx, a, b);
         float[] result = c.getData().copyToFloatArray();
         for (float v : result) {
             System.out.println(v);
         }
     }
 }
-// from: SKaiNET/skainet-test/skainet-test-java/src/test/java/sk/ainet/java/TensorJavaOpsTest.java:25-38
+// from: SKaiNET/skainet-test/skainet-test-java/src/test/java/sk/ainet/java/TensorJavaOpsTest.java:28-41
 ```
 
 **Default-argument overloads (`@JvmOverloads` from Kotlin gives you these for free):**
@@ -136,16 +136,16 @@ public class TensorAddDemo {
 Tensor<?, ?> z3 = SKaiNET.zeros(ctx, new int[]{2, 2}, DType.fp32());
 Tensor<?, ?> z2 = SKaiNET.zeros(ctx, new int[]{2, 2});         // dtype defaults to FP32
 
-Tensor<?, ?> r1 = TensorJavaOps.softmax(input);                 // dim defaults to -1
-Tensor<?, ?> r2 = TensorJavaOps.softmax(input, -1);
+Tensor<?, ?> r1 = TensorJavaOps.softmax(ctx, input);            // dim defaults to -1
+Tensor<?, ?> r2 = TensorJavaOps.softmax(ctx, input, -1);
 ```
 
 **Activation chain:**
 
 ```java
-Tensor<?, ?> logits = TensorJavaOps.matmul(x, w);
-Tensor<?, ?> hidden = TensorJavaOps.relu(logits);
-Tensor<?, ?> out = TensorJavaOps.softmax(hidden, -1);
+Tensor<?, ?> logits = TensorJavaOps.matmul(ctx, x, w);
+Tensor<?, ?> hidden = TensorJavaOps.relu(ctx, logits);
+Tensor<?, ?> out = TensorJavaOps.softmax(ctx, hidden, -1);
 ```
 
 **HLO export (Java consumer of `skainet-compile-hlo`):**
@@ -219,7 +219,7 @@ public class Classifier {
 
     public float[] classify(float[] features) {
         Tensor<?, ?> x = SKaiNET.tensor(ctx, new int[]{1, features.length}, DType.fp32(), features);
-        Tensor<?, ?> y = TensorJavaOps.softmax(model.forward(x, ctx), -1);  // model is Kotlin-built and exposed
+        Tensor<?, ?> y = TensorJavaOps.softmax(ctx, model.forward(x, ctx), -1);  // model is Kotlin-built and exposed
         return y.getData().copyToFloatArray();
     }
 }
@@ -256,12 +256,13 @@ int[] dims = a.getShape().getDimensions();
 ```
 
 ```java
-// WRONG — reaching into the Kotlin ops object
-Tensor<?, ?> sum = a.getOps().add(a, b);   // ops is Tensor<DType, Any?>.ops — generic chaos in Java
+// WRONG — the API from before 0.70.0
+Tensor<?, ?> sum = a.getOps().add(a, b);   // a tensor has no ops any more
+Tensor<?, ?> sum2 = TensorJavaOps.add(a, b);   // the context is missing
 ```
 ```java
-// RIGHT — go through the facade
-Tensor<?, ?> sum = TensorJavaOps.add(a, b);
+// RIGHT — go through the facade, context first
+Tensor<?, ?> sum = TensorJavaOps.add(ctx, a, b);
 ```
 
 ```java

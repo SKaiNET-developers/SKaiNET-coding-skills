@@ -27,20 +27,20 @@
         "Tensor<?, ?>",
         "SKaiNET.tensor(ctx, new int[]",
         "DType.fp32()",
-        "TensorJavaOps.add("
+        "TensorJavaOps.add(ctx,"
       ],
       "must_not_contain": [
         "Tensor<DType, Float>",
         "FP32.class",
         ".getOps().add("
       ],
-      "must_not_contain_reason": "Java-side tensors are Tensor<?, ?>; DType passes via DType.fp32() not KClass; ops go through TensorJavaOps, never the .ops field."
+      "must_not_contain_reason": "Java-side tensors are Tensor<?, ?>; DType passes via DType.fp32() not KClass; ops go through TensorJavaOps with the context as first argument; a tensor has no .ops field."
     },
     {
       "id": "softmax-default-overload",
       "prompt": "Apply softmax to a tensor along the last dimension. Show the shortest working call.",
       "must_contain": [
-        "TensorJavaOps.softmax("
+        "TensorJavaOps.softmax(ctx,"
       ],
       "must_not_contain": [
         "TensorJavaOps.softmax(input, null)"

@@ -35,11 +35,12 @@ Rules for making SKaiNET features usable from Java without surfacing Kotlin-spec
    - Receiver-typed lambdas (`X.() -> Y`) — Java users cannot supply them
    - `Sequence<T>` (no Java-native iteration); use `Iterable<T>` or a primitive array instead
    - Variance tokens that complicate Java generics — flatten to `Tensor<*, *>` for any tensor crossing the boundary
-6. **Tensors crossing the boundary use `Tensor<*, *>`.** Java callers cannot easily express `Tensor<DType, Any?>` parameters; expose `Tensor<*, *>` and cast internally with `@Suppress("UNCHECKED_CAST")`. See `TensorJavaOps.add` for the canonical pattern.
-7. **Primitive arrays beat `List<Float>`.** Use `FloatArray`, `IntArray`, `DoubleArray`, `ByteArray` — Java sees them as primitive arrays (`float[]`, `int[]`, …), zero boxing.
-8. **DType is passed by instance, not `KClass`.** Java callers don't have ergonomic access to `KClass<T>`; expose `DType` instances (`DType.fp32()`, `DType.int32()`) and resolve to `KClass` internally.
-9. **`@JvmOverloads` for any defaults; no `vararg` of objects in Java-facing positions** unless backed by a primitive array.
-10. **Mirror every Java-facing method with a Java JUnit 5 test in `skainet-test-java`.** The presence of a test in that module is the canonical proof that Java consumers can call the API. New `@JvmStatic` member ⇒ new `@Test` in `skainet-test-java`.
+6. **Every operation takes the `ExecutionContext` as its first parameter** (SKEEP-014, 0.70.0+). A tensor has no operations, so the facade computes with `ctx.ops`: `TensorJavaOps.add(ctx, a, b)`. Kotlin context parameters (`context(ctx: ExecutionContext) fun …`) arrive in Java as that leading parameter too.
+7. **Tensors crossing the boundary use `Tensor<*, *>`.** Java callers cannot easily express `Tensor<DType, Any?>` parameters; expose `Tensor<*, *>` and cast internally with `@Suppress("UNCHECKED_CAST")`. See `TensorJavaOps.add` for the canonical pattern.
+8. **Primitive arrays beat `List<Float>`.** Use `FloatArray`, `IntArray`, `DoubleArray`, `ByteArray` — Java sees them as primitive arrays (`float[]`, `int[]`, …), zero boxing.
+9. **DType is passed by instance, not `KClass`.** Java callers don't have ergonomic access to `KClass<T>`; expose `DType` instances (`DType.fp32()`, `DType.int32()`) and resolve to `KClass` internally.
+10. **`@JvmOverloads` for any defaults; no `vararg` of objects in Java-facing positions** unless backed by a primitive array.
+11. **Mirror every Java-facing method with a Java JUnit 5 test in `skainet-test-java`.** The presence of a test in that module is the canonical proof that Java consumers can call the API. New `@JvmStatic` member ⇒ new `@Test` in `skainet-test-java`.
 
 ## Workflow
 
@@ -73,7 +74,7 @@ Before declaring the change complete:
 
 package sk.ainet.java
 
-import sk.ainet.context.DirectCpuExecutionContext
+import sk.ainet.context.CpuExecutionContext
 import sk.ainet.context.ExecutionContext
 import sk.ainet.lang.tensor.Shape
 import sk.ainet.lang.tensor.Tensor
@@ -85,7 +86,7 @@ public object SKaiNET {
 
     @JvmStatic
     public fun context(): ExecutionContext =
-        DirectCpuExecutionContext.create()
+        CpuExecutionContext.create()
 
     @JvmStatic
     public fun tensor(ctx: ExecutionContext, shape: IntArray, dtype: DType, data: FloatArray): Tensor<*, *> {
@@ -115,22 +116,22 @@ package sk.ainet.java
 public object TensorJavaOps {
 
     @JvmStatic
-    public fun add(a: Tensor<*, *>, b: Tensor<*, *>): Tensor<*, *> {
+    public fun add(ctx: ExecutionContext, a: Tensor<*, *>, b: Tensor<*, *>): Tensor<*, *> {
         @Suppress("UNCHECKED_CAST")
         val ta = a as Tensor<DType, Any?>
         @Suppress("UNCHECKED_CAST")
         val tb = b as Tensor<DType, Any?>
-        return ta.ops.add(ta, tb)
+        return ctx.ops.add(ta, tb)
     }
 
     @JvmStatic
-    public fun matmul(a: Tensor<*, *>, b: Tensor<*, *>): Tensor<*, *> { /* ... */ }
+    public fun matmul(ctx: ExecutionContext, a: Tensor<*, *>, b: Tensor<*, *>): Tensor<*, *> { /* ... */ }
 
     @JvmStatic
     @JvmOverloads
-    public fun softmax(a: Tensor<*, *>, dim: Int = -1): Tensor<*, *> { /* ... */ }
+    public fun softmax(ctx: ExecutionContext, a: Tensor<*, *>, dim: Int = -1): Tensor<*, *> { /* ... */ }
 }
-// from: SKaiNET/skainet-lang/skainet-lang-core/src/jvmMain/kotlin/sk/ainet/java/TensorJavaOps.kt:1-322
+// from: SKaiNET/skainet-lang/skainet-lang-core/src/jvmMain/kotlin/sk/ainet/java/TensorJavaOps.kt:1-644
 ```
 
 **Mirror Java JUnit test that proves the surface from a Java caller:**
@@ -159,14 +160,14 @@ class TensorJavaOpsTest {
         Tensor<?, ?> b = SKaiNET.tensor(ctx, new int[]{2, 2}, DType.fp32(),
                 new float[]{10f, 20f, 30f, 40f});
 
-        Tensor<?, ?> c = TensorJavaOps.add(a, b);
+        Tensor<?, ?> c = TensorJavaOps.add(ctx, a, b);
         assertArrayEquals(new int[]{2, 2}, c.getShape().getDimensions());
 
         float[] result = c.getData().copyToFloatArray();
         assertArrayEquals(new float[]{11f, 22f, 33f, 44f}, result, 1e-6f);
     }
 }
-// from: SKaiNET/skainet-test/skainet-test-java/src/test/java/sk/ainet/java/TensorJavaOpsTest.java:1-38
+// from: SKaiNET/skainet-test/skainet-test-java/src/test/java/sk/ainet/java/TensorJavaOpsTest.java:1-41
 ```
 
 ## Related skills

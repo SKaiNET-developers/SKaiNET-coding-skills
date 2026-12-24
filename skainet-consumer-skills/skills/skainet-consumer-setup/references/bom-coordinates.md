@@ -27,7 +27,7 @@ All under group `sk.ainet.core` (one exception is the BOM itself at `sk.ainet`).
 | Coordinate | Provides |
 |---|---|
 | `sk.ainet.core:skainet-backend-api` | `Backend` SPI and kernel-provider contracts; rarely depended on directly. |
-| `sk.ainet.core:skainet-backend-cpu` | `DirectCpuExecutionContext.create()`, CPU op implementations. **At least one backend is required.** |
+| `sk.ainet.core:skainet-backend-cpu` | `CpuExecutionContext.create()`, CPU op implementations. **At least one backend is required.** |
 | `sk.ainet.core:skainet-backend-native-cpu` | Hand-tuned C/NEON kernels reached via the Java FFM API on the JVM (plus published Kotlin/Native klibs). JVM side is JVM-only — add to `jvmMain.dependencies`, never `commonMain`. Auto-registers via ServiceLoader. |
 | `sk.ainet.core:skainet-backend-jni-cpu` | Android JNI bridge (AAR) to the same native kernels — ART has no FFM, so Android goes through JNI. |
 

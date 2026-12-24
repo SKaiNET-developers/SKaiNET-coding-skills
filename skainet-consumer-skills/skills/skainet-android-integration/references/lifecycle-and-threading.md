@@ -87,7 +87,7 @@ Use App Bundles (`AAB`) — Play Store auto-splits per-device, so you can list m
 
 ## Locking (multi-coroutine forward)
 
-Sharing one `DirectCpuExecutionContext` across coroutines doing inference is the normal pattern; since 0.54.0 the kernel registries are safe for concurrent reads. If two coroutines might enter `forward(...)` simultaneously, that's fine — they share the context, not the model state.
+Sharing one `CpuExecutionContext` across coroutines doing inference is the normal pattern; since 0.54.0 the kernel registries are safe for concurrent reads. If two coroutines might enter `forward(...)` simultaneously, that's fine — they share the context, not the model state.
 
 If you're updating the `Module` (loading new weights, swapping), guard with a `Mutex`:
 

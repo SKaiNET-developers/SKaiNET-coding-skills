@@ -4,6 +4,8 @@
 
 Official [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin marketplace for working with [SKaiNET](https://github.com/SKaiNET-developers/SKaiNET) — the Kotlin Multiplatform on-device ML/AI framework. Maintained under the [SKaiNET-developers](https://github.com/SKaiNET-developers) organization.
 
+**SKaiNET version:** plugin version 0.3.0 describes SKaiNET 0.70.0 and later. That release renamed the execution contexts (`CpuExecutionContext`, `cpu.forTraining()`) and removed operations from tensors (`context(ctx) { a + b }`, `ctx.ops.add(a, b)`, Java: `TensorJavaOps.add(ctx, a, b)`). For SKaiNET 0.69.0 and earlier, stay on plugin version 0.2.0.
+
 The marketplace hosts two side-by-side skill bundles. They're designed to be installed together; per-skill descriptions disambiguate via path heuristics so exactly one fires per prompt.
 
 ## Plugins
